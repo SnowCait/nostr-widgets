@@ -84,10 +84,13 @@
   </form>
 
   {#if event}
-    <!-- Recreate the custom element so changed and removed attributes take effect. -->
-    {#key JSON.stringify(attributes)}
-      <nostr-note data={JSON.stringify(event)} {...attributes}></nostr-note>
-    {/key}
+    <nostr-note
+      data={JSON.stringify(event)}
+      profileUrl={customization["profile-url"] || undefined}
+      eventUrl={customization["event-url"] || undefined}
+      hashtagUrl={customization["hashtag-url"] || undefined}
+      iconUrl={customization["icon-url"] || undefined}
+    ></nostr-note>
     <section class="customize">
       <h2>Customize</h2>
       <label>
