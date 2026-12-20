@@ -5,7 +5,7 @@
   import type { Event } from "nostr-tools/core";
   import type { Content } from "nostr-typedef";
 
-  let { ref }: { ref: string } = $props();
+  let { ref, href }: { ref: string; href: string } = $props();
 
   let metadataContent = $state<Content.Metadata>();
 
@@ -31,7 +31,7 @@
   });
 </script>
 
-<a href="https://nostter.app/{ref}" target="_blank" rel="noopener noreferrer">
+<a {href} target="_blank" rel="noopener noreferrer">
   <span
     >@{metadataContent?.display_name
       ? metadataContent.display_name
