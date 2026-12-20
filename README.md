@@ -20,8 +20,7 @@ Embed Nostr notes into your website.
 | `icon-url` | no | URL of the image displayed in the upper-right corner |
 
 Each optional attribute can be set independently. Omitted attributes retain the
-existing nostter links and icon. In particular, the author's default profile
-link prefers their NIP-05 identifier when available.
+existing nostter links and icon.
 
 - `{profile}` is the author's `npub` for their picture and name, or the original
   `npub` or `nprofile` for a profile reference in the note.
@@ -40,7 +39,7 @@ For example:
   data='{...}'
   profile-url="https://example.com/users/{profile}"
   event-url="https://example.com/notes/{event}"
-  hashtag-url="https://example.com/search?q={hashtag}"
+  hashtag-url="https://example.com/search?q=%23{hashtag}"
   icon-url="https://example.com/icon.svg"
 ></nostr-note>
 ```
