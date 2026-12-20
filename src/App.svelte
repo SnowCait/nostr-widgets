@@ -27,13 +27,7 @@
   );
 
   function escapeAttribute(value: string) {
-    return value
-      .replaceAll("&", "&amp;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#39;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll("\r", "&#13;");
+    return value.replaceAll("&", "&amp;").replaceAll("'", "&#39;");
   }
 
   let code = $derived(
@@ -42,7 +36,7 @@
       `<nostr-note data='${escapeAttribute(JSON.stringify(event))}'${Object.entries(
         attributes,
       )
-        .map(([name, value]) => ` ${name}="${escapeAttribute(value)}"`)
+        .map(([name, value]) => ` ${name}='${escapeAttribute(value)}'`)
         .join("")}></nostr-note>`,
     ].join(""),
   );
