@@ -14,11 +14,30 @@
 
   let nevent = $state("");
   let event = $state<Event | null>(null);
+  let customization = $state({
+    "profile-url": "",
+    "event-url": "",
+    "hashtag-url": "",
+    "icon-url": "",
+  });
+  let attributes = $derived(
+    Object.fromEntries(
+      Object.entries(customization).filter(([, value]) => value !== ""),
+    ),
+  );
+
+  function escapeAttribute(value: string) {
+    return value.replaceAll("&", "&amp;").replaceAll("'", "&#39;");
+  }
 
   let code = $derived(
     [
       '<script type="module" src="https://cdn.jsdelivr.net/npm/nostr-widgets/dist/nostr-widgets.js"><\/script>',
-      `<nostr-note data='${JSON.stringify(event).replaceAll("'", "&#39;")}'></nostr-note>`,
+      `<nostr-note data='${escapeAttribute(JSON.stringify(event))}'${Object.entries(
+        attributes,
+      )
+        .map(([name, value]) => ` ${name}='${escapeAttribute(value)}'`)
+        .join("")}></nostr-note>`,
     ].join(""),
   );
 
@@ -59,7 +78,48 @@
   </form>
 
   {#if event}
-    <nostr-note data={JSON.stringify(event)}></nostr-note>
+    <nostr-note
+      data={JSON.stringify(event)}
+      profileUrl={customization["profile-url"] || undefined}
+      eventUrl={customization["event-url"] || undefined}
+      hashtagUrl={customization["hashtag-url"] || undefined}
+      iconUrl={customization["icon-url"] || undefined}
+    ></nostr-note>
+    <section class="customize">
+      <h2>Customize</h2>
+      <label>
+        Profile URL
+        <input
+          type="text"
+          placeholder={"https://example.com/users/{profile}"}
+          bind:value={customization["profile-url"]}
+        />
+      </label>
+      <label>
+        Event URL
+        <input
+          type="text"
+          placeholder={"https://example.com/notes/{event}"}
+          bind:value={customization["event-url"]}
+        />
+      </label>
+      <label>
+        Hashtag URL
+        <input
+          type="text"
+          placeholder={"https://example.com/search?q=%23{hashtag}"}
+          bind:value={customization["hashtag-url"]}
+        />
+      </label>
+      <label>
+        Icon URL
+        <input
+          type="text"
+          placeholder="https://example.com/icon.svg"
+          bind:value={customization["icon-url"]}
+        />
+      </label>
+    </section>
     <section>
       <button onclick={() => navigator.clipboard.writeText(code)}>
         Copy code
@@ -78,6 +138,12 @@
 </footer>
 
 <style>
+  :global(#app) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
   form,
   section {
     margin: 2rem auto;
@@ -87,11 +153,29 @@
     padding: 0.5rem;
   }
 
-  input[type="text"] {
+  form input[type="text"] {
     width: 500px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .customize {
+    text-align: left;
+  }
+
+  .customize label {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .customize input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   textarea {
+    box-sizing: border-box;
     width: 100%;
     height: 10rem;
   }
