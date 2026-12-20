@@ -1,4 +1,14 @@
-<svelte:options customElement="nostr-note" />
+<svelte:options
+  customElement={{
+    tag: "nostr-note",
+    props: {
+      profileUrl: { attribute: "profile-url" },
+      eventUrl: { attribute: "event-url" },
+      hashtagUrl: { attribute: "hashtag-url" },
+      iconUrl: { attribute: "icon-url" },
+    },
+  }}
+/>
 
 <script lang="ts">
   import {
@@ -16,18 +26,36 @@
   import Emoji from "./content/Emoji.svelte";
   import NostterIcon from "./NostterIcon.svelte";
 
-  let { data }: { data: string } = $props();
+  let {
+    data,
+    profileUrl,
+    eventUrl = "https://nostter.app/{event}",
+    hashtagUrl = "https://nostter.app/search?q=%23{hashtag}",
+    iconUrl,
+  }: {
+    data: string;
+    profileUrl?: string;
+    eventUrl?: string;
+    hashtagUrl?: string;
+    iconUrl?: string;
+  } = $props();
+
+  function formatUrl(template: string, placeholder: string, value: string) {
+    return template.replaceAll(`{${placeholder}}`, () => value);
+  }
 
   let noteEvent = $state<VerifiedEvent>();
   let metadataContent = $state<Content.Metadata>();
   let profileLink = $derived(
     noteEvent
-      ? `https://nostter.app/${metadataContent?.nip05 ? metadataContent.nip05 : nip19.npubEncode(noteEvent.pubkey)}`
+      ? profileUrl !== undefined
+        ? formatUrl(profileUrl, "profile", nip19.npubEncode(noteEvent.pubkey))
+        : `https://nostter.app/${metadataContent?.nip05 ? metadataContent.nip05 : nip19.npubEncode(noteEvent.pubkey)}`
       : "https://nostter.app/",
   );
   let noteLink = $derived(
     noteEvent
-      ? `https://nostter.app/${nip19.neventEncode({ id: noteEvent.id })}`
+      ? formatUrl(eventUrl, "event", nip19.neventEncode({ id: noteEvent.id }))
       : "https://nostter.app/",
   );
 
@@ -86,8 +114,17 @@
       {/if}
     </div>
     <div class="icon">
-      <a href={noteLink} target="_blank" rel="noopener noreferrer">
-        <NostterIcon />
+      <a
+        href={noteLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="View event"
+      >
+        {#if iconUrl !== undefined}
+          <img src={iconUrl} alt="" />
+        {:else}
+          <NostterIcon />
+        {/if}
       </a>
     </div>
   </div>
@@ -99,7 +136,11 @@
             <span>{token.value}</span>
           {:else if token.type === "hashtag"}
             <a
-              href={`https://nostter.app/search?q=%23${encodeURIComponent(token.value)}`}
+              href={formatUrl(
+                hashtagUrl,
+                "hashtag",
+                encodeURIComponent(token.value),
+              )}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -111,9 +152,16 @@
             <UrlPreview href={token.value} />
           {:else if token.type === "reference"}
             {#if token.value.startsWith("npub") || token.value.startsWith("nprofile")}
-              <Mention ref={token.value} />
+              <Mention
+                ref={token.value}
+                href={formatUrl(
+                  profileUrl ?? "https://nostter.app/{profile}",
+                  "profile",
+                  token.value,
+                )}
+              />
             {:else}
-              {@const url = `https://nostter.app/${token.value}`}
+              {@const url = formatUrl(eventUrl, "event", token.value)}
               <UrlPreview href={url} />
             {/if}
           {/if}
@@ -226,6 +274,12 @@
     height: 25px;
     width: 25px;
     margin-left: auto;
+  }
+
+  .icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   p {
