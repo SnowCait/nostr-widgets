@@ -6,7 +6,6 @@
   import type { Event } from "nostr-tools/core";
 
   const defaultRelays = [
-    "wss://relay.nostr.band/",
     "wss://nos.lol/",
     "wss://relay.damus.io/",
     "wss://yabu.me/",
