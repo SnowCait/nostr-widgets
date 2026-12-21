@@ -26,20 +26,19 @@
     ),
   );
 
-  function escapeAttribute(value: string) {
-    return value.replaceAll("&", "&amp;").replaceAll("'", "&#39;");
-  }
-
-  let code = $derived(
-    [
-      '<script type="module" src="https://cdn.jsdelivr.net/npm/nostr-widgets/dist/nostr-widgets.js"><\/script>',
-      `<nostr-note data='${escapeAttribute(JSON.stringify(event))}'${Object.entries(
-        attributes,
-      )
-        .map(([name, value]) => ` ${name}='${escapeAttribute(value)}'`)
-        .join("")}></nostr-note>`,
-    ].join(""),
-  );
+  let code = $derived.by(() => {
+    const note = document.implementation
+      .createHTMLDocument()
+      .createElement("nostr-note");
+    note.setAttribute("data", JSON.stringify(event));
+    for (const [name, value] of Object.entries(attributes)) {
+      note.setAttribute(name, value);
+    }
+    return (
+      '<script type="module" src="https://cdn.jsdelivr.net/npm/nostr-widgets/dist/nostr-widgets.js"><\/script>' +
+      note.outerHTML
+    );
+  });
 
   onMount(async () => {
     const params = new URLSearchParams(window.location.search);
