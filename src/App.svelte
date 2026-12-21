@@ -90,7 +90,8 @@
         <input
           type="text"
           placeholder={"https://example.com/users/{profile}"}
-          bind:value={customization["profile-url"]}
+          onblur={(event) =>
+            (customization["profile-url"] = event.currentTarget.value)}
         />
       </label>
       <label>
@@ -98,7 +99,8 @@
         <input
           type="text"
           placeholder={"https://example.com/notes/{event}"}
-          bind:value={customization["event-url"]}
+          onblur={(event) =>
+            (customization["event-url"] = event.currentTarget.value)}
         />
       </label>
       <label>
@@ -106,7 +108,8 @@
         <input
           type="text"
           placeholder={"https://example.com/search?q=%23{hashtag}"}
-          bind:value={customization["hashtag-url"]}
+          onblur={(event) =>
+            (customization["hashtag-url"] = event.currentTarget.value)}
         />
       </label>
       <label>
@@ -114,7 +117,8 @@
         <input
           type="text"
           placeholder="https://example.com/icon.svg"
-          bind:value={customization["icon-url"]}
+          onblur={(event) =>
+            (customization["icon-url"] = event.currentTarget.value)}
         />
       </label>
     </section>
