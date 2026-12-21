@@ -55,3 +55,10 @@ jobs:
         run: |
           tag="v$(node -p "require('./package.json').version")"
           git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag:refs/tags/$tag"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          gh release create "$tag" --verify-tag --generate-notes --title "$tag"
