@@ -137,12 +137,6 @@
 </footer>
 
 <style>
-  :global(#app) {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-
   form,
   section {
     margin: 2rem auto;
@@ -152,10 +146,14 @@
     padding: 0.5rem;
   }
 
+  form {
+    display: flex;
+    gap: 4px;
+  }
+
   form input[type="text"] {
-    width: 500px;
-    max-width: 100%;
-    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
   }
 
   .customize {
