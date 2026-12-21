@@ -51,7 +51,7 @@
     "globals": "^16.3.0",
     "nostr-typedef": "^0.13.0",
     "prettier": "^3.6.2",
-    "prettier-plugin-svelte": "^3.4.0",
+    "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.35.5",
     "svelte-check": "^4.2.2",
     "typescript": "~5.8.3",
